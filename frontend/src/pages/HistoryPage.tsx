@@ -74,6 +74,17 @@ const HistoryPage: React.FC = () => {
   const handleAddExpense = async (data: ExpenseFormData) => {
     try {
       await createExpense(data);
+
+      // Should navigate to user input date
+      const date = data.date
+      const d = new Date(date)
+      const year = d.getFullYear(); 
+      const month = d.getMonth() + 1; 
+      
+      setSelectedMonth(month)
+      setSelectedYear(year)
+      updateURL(selectedYear, selectedMonth);
+
       setIsModalOpen(false);
       fetchExpenses();
     } catch (error) {
