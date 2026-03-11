@@ -2,15 +2,14 @@
  * Calendar expense table component
  */
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { Expense, ExpenseFormData } from "../types";
 import { formatCurrency, formatDate } from "../utils/expenseUtils";
-import { getCategoryEmoji } from "../constants/categoryEmojis";
 import { COLORS } from "../constants/colors";
 import { Button, Modal, Pagination } from "../vibes";
 import { ExpenseForm } from "./ExpenseForm.tsx";
 import { deleteExpense, updateExpense } from "../services/api";
-
+import { tableStyles } from "../styles/TableStyles.tsx";
 interface CalendarExpenseTableProps {
   expenses: Expense[];
   onExpenseUpdated: () => void;
@@ -69,48 +68,10 @@ export function CalendarExpenseTable({
     }
   };
 
-  const tableStyle: React.CSSProperties = {
-    width: "100%",
-    borderCollapse: "collapse",
-    backgroundColor: COLORS.background.main,
-    borderRadius: "0.5rem",
-    overflow: "hidden",
-    border: `1px solid ${COLORS.border}`,
-  };
-
-  const theadStyle: React.CSSProperties = {
-    backgroundColor: COLORS.background.card,
-  };
-
-  const thStyle: React.CSSProperties = {
-    padding: "0.75rem",
-    textAlign: "left",
-    fontWeight: 600,
-    color: COLORS.text.primary,
-    borderBottom: `2px solid ${COLORS.border}`,
-  };
-
-  const tdStyle: React.CSSProperties = {
-    padding: "0.75rem",
-    borderBottom: `1px solid ${COLORS.border}`,
-    color: COLORS.text.primary,
-  };
-
-  const emptyStyle: React.CSSProperties = {
-    padding: "2rem",
-    textAlign: "center",
-    color: COLORS.text.secondary,
-  };
-
-  const actionButtonsStyle: React.CSSProperties = {
-    display: "flex",
-    gap: "0.5rem",
-  };
-
   if (expenses.length === 0) {
     return (
-      <div style={tableStyle}>
-        <div style={emptyStyle}>
+      <div style={tableStyles.table}>
+        <div style={tableStyles.empty}>
           No expenses found. Add your first expense to get started!
         </div>
       </div>
@@ -119,22 +80,24 @@ export function CalendarExpenseTable({
 
   return (
     <>
-      <table style={tableStyle}>
-        <thead style={theadStyle}>
+      <table style={tableStyles.table}>
+        <thead style={tableStyles.thead}>
           <tr>
-            <th style={thStyle}>Date</th>
-            <th style={thStyle}>Description</th>
-            <th style={thStyle}>Category</th>
-            <th style={thStyle}>Amount</th>
-            <th style={{ ...thStyle, textAlign: "center" }}>Actions</th>
+            <th style={tableStyles.th}>Date</th>
+            <th style={tableStyles.th}>Description</th>
+            <th style={tableStyles.th}>Category</th>
+            <th style={tableStyles.th}>Amount</th>
+            <th style={{ ...tableStyles.th, textAlign: "center" }}>Actions</th>
           </tr>
         </thead>
         <tbody>
           {currentExpenses.map((expense) => (
             <tr key={expense.id}>
-              <td style={tdStyle}>{formatDate(new Date(expense.date))}</td>
-              <td style={tdStyle}>{expense.description}</td>
-              <td style={tdStyle}>
+              <td style={tableStyles.td}>
+                {formatDate(new Date(expense.date))}
+              </td>
+              <td style={tableStyles.td}>{expense.description}</td>
+              <td style={tableStyles.td}>
                 <span
                   style={{
                     display: "flex",
@@ -142,15 +105,20 @@ export function CalendarExpenseTable({
                     gap: "0.5rem",
                   }}
                 >
-                  <span>{getCategoryEmoji(expense.category)}</span>
                   <span>{expense.category}</span>
                 </span>
               </td>
-              <td style={{ ...tdStyle, textAlign: "left", fontWeight: 600 }}>
+              <td
+                style={{
+                  ...tableStyles.td,
+                  textAlign: "left",
+                  fontWeight: 600,
+                }}
+              >
                 {formatCurrency(expense.amount)}
               </td>
-              <td style={{ ...tdStyle, textAlign: "center" }}>
-                <div style={actionButtonsStyle}>
+              <td style={{ ...tableStyles.td, textAlign: "center" }}>
+                <div style={tableStyles.actions}>
                   <Button
                     variant="secondary"
                     size="small"
@@ -185,13 +153,14 @@ export function CalendarExpenseTable({
           setEditingExpense(null);
         }}
         title="Edit Expense"
+        error=""
       >
         {editingExpense && (
           <ExpenseForm
             initialData={{
               amount: editingExpense.amount.toString(),
               description: editingExpense.description,
-              category: editingExpense.category,
+              category_id: editingExpense.category,
               date: formatDate(new Date(editingExpense.date)),
             }}
             onSubmit={handleUpdate}
@@ -211,6 +180,7 @@ export function CalendarExpenseTable({
           setDeletingExpense(null);
         }}
         title="Delete Expense"
+        error=""
       >
         <div style={{ padding: "1rem 0" }}>
           <p style={{ marginBottom: "1.5rem", color: COLORS.text.primary }}>

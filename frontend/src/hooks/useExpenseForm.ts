@@ -15,23 +15,27 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
   const [formData, setFormData] = useState<ExpenseFormData>({
     amount: initialData?.amount || "",
     description: initialData?.description || "",
-    category: initialData?.category || "",
+    category_id: initialData?.category_id || "",
     date: initialData?.date || formatDate(new Date()),
   });
 
-  const [errors, setErrors] = useState<Partial<ExpenseFormData>>({});
+  type ExpenseFormErrors = Partial<Record<keyof ExpenseFormData, string>>;
+  const [errors, setErrors] = useState<ExpenseFormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleChange = (field: keyof ExpenseFormData, value: string) => {
+  const handleChange = <K extends keyof ExpenseFormData>(
+    field: K,
+    value: ExpenseFormData[K],
+  ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     // Clear error for this field when user starts typing
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
     }
   };
-
+  
   const validateForm = (): boolean => {
-    const newErrors: Partial<ExpenseFormData> = {};
+    const newErrors: ExpenseFormErrors = {};
 
     if (!formData.amount || Number(formData.amount) <= 0) {
       newErrors.amount = "Amount must be greater than 0";
@@ -41,8 +45,8 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
       newErrors.description = "Description is required";
     }
 
-    if (!formData.category) {
-      newErrors.category = "Category is required";
+    if (Number(formData.category_id) <= 0) {
+      newErrors.category_id = "Category is required";
     }
 
     if (!formData.date) {
@@ -67,7 +71,7 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
       setFormData({
         amount: "",
         description: "",
-        category: "",
+        category_id: "",
         date: formatDate(new Date()),
       });
       setErrors({});
@@ -82,7 +86,7 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
     setFormData({
       amount: initialData?.amount || "",
       description: initialData?.description || "",
-      category: initialData?.category || "",
+      category_id: initialData?.category_id || "",
       date: initialData?.date || formatDate(new Date()),
     });
     setErrors({});

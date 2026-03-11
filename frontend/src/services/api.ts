@@ -33,11 +33,29 @@ export async function getExpenses(
   return response.json();
 }
 
+export async function categoriesLookup(): Promise<
+  Array<{ value: string; label: string }>
+> {
+  const response = await fetch(`${API_BASE_URL}/categories/category_lookup`);
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch lookup");
+  }
+
+  const data: Array<{ id: string; name: string; active: boolean }> =
+    await response.json();
+
+  return data.map((item) => ({
+    value: item.id,
+    label: item.name,
+  }));
+}
+
 /**
  * Fetch all categories
  */
 export async function fetchCategories(): Promise<
-  Array<{ id: number; name: string }>
+  Array<{ id: number; name: string; active: boolean }>
 > {
   const response = await fetch(`${API_BASE_URL}/categories`);
   if (!response.ok) {
@@ -47,17 +65,89 @@ export async function fetchCategories(): Promise<
 }
 
 /**
+ * Create a new category
+ */
+export async function createCategory(data: {
+  name: string;
+  active: boolean;
+}): Promise<{ id: number; name: string; active: boolean }> {
+  const response = await fetch(`${API_BASE_URL}/categories`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      category: {
+        name: data.name,
+        active: data.active,
+      },
+    }),
+  });
+
+  const responseData = await response.json();
+
+  if (!response.ok) {
+    throw new Error(responseData.error || "Failed to create category");
+  }
+
+  return responseData;
+}
+
+/**
+ * Update category
+ */
+export async function updateCategory(
+  id: number,
+  data: { name: string; active: boolean },
+) {
+  const response = await fetch(`${API_BASE_URL}/categories/${id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      category: data,
+    }),
+  });
+
+  const responseData = await response.json();
+
+  if (!response.ok) {
+    throw new Error(responseData.error || "Failed to update category");
+  }
+
+  return responseData;
+}
+
+/**
+ * Delete category
+ */
+export async function deleteCategory(id: number): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/categories/${id}`, {
+    method: "DELETE",
+  });
+
+  if (!response.ok) {
+    let errorMessage = "Failed to delete category";
+
+    try {
+      const responseData = await response.json();
+      errorMessage = responseData.error || errorMessage;
+    } catch {}
+
+    throw new Error(errorMessage);
+  }
+}
+
+/**
  * Create a new expense
  */
 export async function createExpense(data: ExpenseFormData): Promise<Expense> {
   // Convert category name to category_id
-  const categories = await fetchCategories();
-  const category = categories.find((c) => c.name === data.category);
-
   const expenseData = {
     description: data.description,
     amount: data.amount,
-    category_id: category?.id,
+    category_id: data.category_id,
     date: data.date,
   };
 

@@ -13,7 +13,12 @@ Rails.application.routes.draw do
   # root "posts#index"
 
   namespace :api do
-    resources :categories, only: [ :index ]
+    resources :categories, only: [ :index, :create, :update, :destroy ] do
+      collection do
+        get :category_lookup
+      end
+    end
+
     resources :expenses, only: [ :index, :create, :update, :destroy ]
   end
 end

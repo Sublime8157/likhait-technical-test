@@ -2,11 +2,12 @@
  * Form component for adding/editing expenses
  */
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { ExpenseFormData } from "../types";
-import { EXPENSE_CATEGORIES } from "../constants/categories";
 import { TextField, SelectBox, Button } from "../vibes";
 import { useExpenseForm } from "../hooks/useExpenseForm";
+import { categoriesLookup } from "../services/api";
+import { CategoryList } from "../types";
 
 interface ExpenseFormProps {
   initialData?: Partial<ExpenseFormData>;
@@ -21,6 +22,20 @@ export function ExpenseForm({
   onCancel,
   submitLabel = "Add Expense",
 }: ExpenseFormProps) {
+  const [categoryList, setCategoryList] = useState<CategoryList[]>([]);
+  const getCategories = async () => {
+    try {
+      const data = await categoriesLookup();
+      setCategoryList(data)
+    } catch (error) {
+      console.error("Failed to fetch lookup");
+    }
+  };
+
+  useEffect(() => {
+    getCategories();
+  }, []);
+  
   const { formData, errors, isSubmitting, handleChange, handleSubmit } =
     useExpenseForm({
       initialData,
@@ -39,11 +54,11 @@ export function ExpenseForm({
     marginTop: "0.5rem",
   };
 
-  const categoryOptions = EXPENSE_CATEGORIES.map((category) => ({
-    value: category,
-    label: category,
-  }));
-
+  // const categoryOptions = EXPENSE_CATEGORIES.map((category) => ({
+  //   value: category,
+  //   label: category,
+  // }));
+  
   return (
     <form onSubmit={handleSubmit} style={formStyle}>
       <TextField
@@ -71,10 +86,10 @@ export function ExpenseForm({
 
       <SelectBox
         label="Category"
-        options={categoryOptions}
-        value={formData.category}
-        onChange={(e) => handleChange("category", e.target.value)}
-        error={errors.category}
+        options={categoryList}
+        value={formData.category_id}
+        onChange={(e) => handleChange("category_id", e.target.value)}
+        error={errors.category_id}
         fullWidth
         required
       />

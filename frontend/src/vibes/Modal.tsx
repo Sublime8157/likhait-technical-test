@@ -11,6 +11,7 @@ interface ModalProps {
   title?: string;
   children: React.ReactNode;
   maxWidth?: string;
+  error: string;
 }
 
 export function Modal({
@@ -19,6 +20,7 @@ export function Modal({
   title,
   children,
   maxWidth = "500px",
+  error,
 }: ModalProps) {
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
@@ -87,9 +89,15 @@ export function Modal({
     lineHeight: 1,
   };
 
+  const errorStyle: React.CSSProperties = {
+    fontSize: "12px",
+    color: "red",
+  };
+
   return (
     <div style={overlayStyle} onClick={onClose}>
       <div style={modalStyle} onClick={(e) => e.stopPropagation()}>
+        {error && <span style={errorStyle}>{error}</span>}
         {title && (
           <div style={headerStyle}>
             <h2 style={titleStyle}>{title}</h2>

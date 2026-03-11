@@ -8,6 +8,67 @@ interface SidebarProps {
   onToggleCollapse?: () => void;
 }
 
+type NavButtonProps = {
+  page: string;
+  label: string;
+  currentPage: string;
+  isCollapsed: boolean;
+  onNavigate?: (page: string) => void;
+  children: React.ReactNode;
+};
+
+const NavButton = ({
+  page,
+  label,
+  currentPage,
+  isCollapsed,
+  onNavigate,
+  children,
+}: NavButtonProps) => {
+  const isActive = currentPage === page;
+
+  const navItemStyle: React.CSSProperties = {
+    width: "100%",
+    padding: isCollapsed ? "16px" : "16px 24px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: isCollapsed ? "center" : "flex-start",
+    gap: "16px",
+    background: isActive ? COLORS.primary.p03 : "transparent",
+    border: "none",
+    cursor: "pointer",
+    fontSize: "18px",
+    fontWeight: 500,
+    color: COLORS.primary.p09,
+    textAlign: "left",
+    transition: "background 0.2s",
+  };
+
+  const navTextStyle: React.CSSProperties = {
+    display: isCollapsed ? "none" : "inline",
+  };
+
+  return (
+    <button
+      style={navItemStyle}
+      onClick={() => onNavigate?.(page)}
+      onMouseEnter={(e: React.MouseEvent<HTMLButtonElement>) => {
+        if (!isActive) {
+          e.currentTarget.style.background = COLORS.primary.p02;
+        }
+      }}
+      onMouseLeave={(e: React.MouseEvent<HTMLButtonElement>) => {
+        if (!isActive) {
+          e.currentTarget.style.background = "transparent";
+        }
+      }}
+    >
+      {children}
+      <span style={navTextStyle}>{label}</span>
+    </button>
+  );
+};
+
 const Sidebar: React.FC<SidebarProps> = ({
   onNavigate,
   currentPage = "history",
@@ -86,27 +147,6 @@ const Sidebar: React.FC<SidebarProps> = ({
     padding: "16px 0",
   };
 
-  const navItemStyle: React.CSSProperties = {
-    width: "100%",
-    padding: isCollapsed ? "16px" : "16px 24px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: isCollapsed ? "center" : "flex-start",
-    gap: "16px",
-    background: currentPage === "history" ? COLORS.primary.p03 : "transparent",
-    border: "none",
-    cursor: "pointer",
-    fontSize: "18px",
-    fontWeight: 500,
-    color: COLORS.primary.p09,
-    textAlign: "left",
-    transition: "background 0.2s",
-  };
-
-  const navTextStyle: React.CSSProperties = {
-    display: isCollapsed ? "none" : "inline",
-  };
-
   return (
     <aside style={sidebarStyle}>
       <div style={headerStyle}>
@@ -139,19 +179,12 @@ const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       <nav style={navStyle}>
-        <button
-          style={navItemStyle}
-          onClick={() => onNavigate?.("history")}
-          onMouseEnter={(e) => {
-            if (currentPage !== "history") {
-              e.currentTarget.style.background = COLORS.primary.p02;
-            }
-          }}
-          onMouseLeave={(e) => {
-            if (currentPage !== "history") {
-              e.currentTarget.style.background = "transparent";
-            }
-          }}
+        <NavButton
+          page="history"
+          label="History"
+          currentPage={currentPage}
+          isCollapsed={isCollapsed}
+          onNavigate={onNavigate}
         >
           <svg
             width="24"
@@ -166,8 +199,30 @@ const Sidebar: React.FC<SidebarProps> = ({
             <line x1="8" y1="2" x2="8" y2="6" />
             <line x1="3" y1="10" x2="21" y2="10" />
           </svg>
-          <span style={navTextStyle}>History</span>
-        </button>
+        </NavButton>
+        <NavButton
+          page="categories"
+          label="Categories"
+          currentPage={currentPage}
+          isCollapsed={isCollapsed}
+          onNavigate={onNavigate}
+        >
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+          </svg>
+        </NavButton>
       </nav>
     </aside>
   );
