@@ -7,14 +7,12 @@ import CategoryBreakdown from "../components/CategoryBreakdown";
 import { CalendarExpenseTable } from "../components/CalendarExpenseTable";
 import { ExpenseForm } from "../components/ExpenseForm";
 import { Modal, Button } from "../vibes";
-import { COLORS } from "../constants/colors";
 
 const HistoryPage: React.FC = () => {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Get year and month from URL params, default to current date if not provided
   const getInitialYearMonth = () => {
     const params = new URLSearchParams(window.location.search);
     const currentDate = new Date();
@@ -31,7 +29,6 @@ const HistoryPage: React.FC = () => {
   const [selectedYear, setSelectedYear] = useState(initial.year);
   const [selectedMonth, setSelectedMonth] = useState(initial.month);
 
-  // Update URL when year or month changes
   const updateURL = (year: number, month: number) => {
     const params = new URLSearchParams();
     params.set("year", year.toString());
@@ -40,7 +37,6 @@ const HistoryPage: React.FC = () => {
     window.history.pushState({}, "", newURL);
   };
 
-  // Initialize URL params if not present
   useEffect(() => {
     updateURL(selectedYear, selectedMonth);
   }, []);
@@ -82,7 +78,6 @@ const HistoryPage: React.FC = () => {
     }
   };
 
-  // Calculate category breakdown
   const categoryData = expenses.reduce(
     (acc, expense) => {
       const category = expense.category || "Uncategorized";
@@ -93,61 +88,27 @@ const HistoryPage: React.FC = () => {
       acc[category].count += 1;
       return acc;
     },
-    {} as Record<string, { category: string; amount: number; count: number }>,
+    {} as Record<string, { category: string; amount: number; count: number }>
   );
 
   const categories = Object.values(categoryData).sort(
-    (a, b) => b.amount - a.amount,
+    (a, b) => b.amount - a.amount
   );
   const total = categories.reduce((sum, cat) => sum + cat.amount, 0);
   const totalCount = categories.reduce((sum, cat) => sum + cat.count, 0);
 
-  const pageStyle: React.CSSProperties = {
-    padding: "48px 64px",
-    minHeight: "100vh",
-    background: COLORS.secondary.s01,
-  };
-
-  const headerStyle: React.CSSProperties = {
-    display: "flex",
-    alignItems: "center",
-    gap: "24px",
-    justifyContent: "space-between",
-  };
-
-  const leftHeaderStyle: React.CSSProperties = {
-    display: "flex",
-    alignItems: "center",
-    gap: "24px",
-  };
-
-  const titleStyle: React.CSSProperties = {
-    fontSize: "40px",
-    fontWeight: 700,
-    color: COLORS.secondary.s10,
-    margin: 0,
-    flexShrink: 0,
-  };
-
-  const loadingStyle: React.CSSProperties = {
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    padding: "48px",
-    fontSize: "18px",
-    color: COLORS.secondary.s08,
-  };
-
   return (
-    <div style={pageStyle}>
-      <div style={headerStyle}>
-        <div style={leftHeaderStyle}>
-          <h1 style={titleStyle}>Expense History</h1>
-          <YearNavigation
-            currentYear={selectedYear}
-            onYearChange={handleYearChange}
-          />
-        </div>
+    <div className="min-h-screen bg-gray-50 px-16 py-12">
+      <div className="flex items-center justify-between gap-6">
+        <h1 className="m-0 shrink-0 text-[40px] font-bold text-gray-900">
+          Expense History
+        </h1>
+
+        <YearNavigation
+          currentYear={selectedYear}
+          onYearChange={handleYearChange}
+        />
+
         <Button variant="primary" onClick={() => setIsModalOpen(true)}>
           Add Expense
         </Button>
@@ -161,7 +122,9 @@ const HistoryPage: React.FC = () => {
 
       <div>
         {loading ? (
-          <div style={loadingStyle}>Loading...</div>
+          <div className="flex items-center justify-center p-12 text-lg text-gray-700">
+            Loading...
+          </div>
         ) : (
           <>
             <CategoryBreakdown
@@ -169,7 +132,8 @@ const HistoryPage: React.FC = () => {
               total={total}
               totalCount={totalCount}
             />
-            <div style={{ marginTop: "32px" }}>
+
+            <div className="mt-8">
               <CalendarExpenseTable
                 expenses={expenses}
                 onExpenseUpdated={fetchExpenses}

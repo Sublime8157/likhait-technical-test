@@ -27,25 +27,13 @@ export function ExpenseForm({
       onSubmit,
     });
 
-  const formStyle: React.CSSProperties = {
-    display: "flex",
-    flexDirection: "column",
-    gap: "1rem",
-  };
-
-  const buttonGroupStyle: React.CSSProperties = {
-    display: "flex",
-    gap: "0.5rem",
-    marginTop: "0.5rem",
-  };
-
   const categoryOptions = EXPENSE_CATEGORIES.map((category) => ({
     value: category,
     label: category,
   }));
 
   return (
-    <form onSubmit={handleSubmit} style={formStyle}>
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <TextField
         label="Amount"
         type="number"
@@ -89,7 +77,7 @@ export function ExpenseForm({
         required
       />
 
-      <div style={buttonGroupStyle}>
+      <div className="mt-2 flex gap-2">
         <Button
           type="submit"
           variant="primary"
@@ -98,6 +86,7 @@ export function ExpenseForm({
         >
           {isSubmitting ? "Submitting..." : submitLabel}
         </Button>
+
         {onCancel && (
           <Button
             type="button"

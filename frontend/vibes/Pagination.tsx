@@ -3,7 +3,6 @@
  */
 
 import React from "react";
-import { COLORS } from "../constants/colors";
 import { Button } from "./Button";
 
 interface PaginationProps {
@@ -17,26 +16,12 @@ export function Pagination({
   totalPages,
   onPageChange,
 }: PaginationProps) {
-  const containerStyle: React.CSSProperties = {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "0.5rem",
-    padding: "1rem 0",
-  };
-
-  const pageInfoStyle: React.CSSProperties = {
-    color: COLORS.text.secondary,
-    fontSize: "0.875rem",
-    margin: "0 1rem",
-  };
-
   if (totalPages <= 1) {
     return null;
   }
 
   return (
-    <div style={containerStyle}>
+    <div className="flex items-center justify-center gap-2 py-4">
       <Button
         variant="secondary"
         size="small"
@@ -45,9 +30,11 @@ export function Pagination({
       >
         Previous
       </Button>
-      <span style={pageInfoStyle}>
+
+      <span className="mx-4 text-sm text-gray-500">
         Page {currentPage} of {totalPages}
       </span>
+
       <Button
         variant="secondary"
         size="small"

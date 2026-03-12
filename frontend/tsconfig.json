@@ -20,6 +20,6 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"],
+  "include": ["src", "vibes", "App.tsx", "main.tsx", "types.ts", "utils", "services", "pages", "hooks", "constants", "components"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }
